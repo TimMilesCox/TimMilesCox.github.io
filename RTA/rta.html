@@ -1317,14 +1317,20 @@ The PSR flags shown as 0 are not currently used
 PSR flags 15..0 are directly application programmable with instructions <b>on</b> and <b>off</b>
 
 <p>
-Flag 23 <b>I</b> is on during an interrupt: <a href="#register">accumulator, index, mask and counter registers</a> are in the range 128..255. Application registers are 0..127.
+Instruction Frame Start Page Index B0 is also pushed when a different instruction frame is called
 
 <p>
-Flags 18..16 <b>iii</b> are the interrupt mask. Both applications and ISRs can swap and restore the
+Flag 23 <b>I</b> is on during interrupts:<br>
+Interrupt registers and internal stack are register set [ 128..255 ]<br>
+Application registers and internal stack are register set [ 0..127 ]<br>
+Interrupt regisers are read-only to applications ind include a dayclock and other readouts
+
+<p>
+Flags [ 18..16 ] <b>iii</b> are the interrupt mask. Applications and ISRs can swap and restore the
 interrupt mask with the <b>Switch Interrupt Mask</b> instruction <b>sim</b>
 
 <p>
-Flags 14..8 <b>see$1..see$7</b> individually place TCB and kernel storage in B65..B71 in address windows 1..7
+Flags [ 14..8 ] <b>see$1..see$7</b> individually place TCB and kernel storage in B65..B71 in address windows 1..7
 where otherwise application data storage in B1..B7 is addressed
 
 <p>
@@ -1388,10 +1394,18 @@ If <b>b$stream16w</b> = 0 successive <b>wsr</b> instructions compose 24 bits for
 
 <p>
 Flag 3 <b>fp$r</b> is used for teaming pairs of floating numbers to calculate 192-bit values.
-When <b>fp$r</b> is asserted floating instructions store a minor result in registers
-8..11. If the entire result is contained in the major result in accumulators a:b:mantissa2:mantiss3 then
-the minor result is zero. The minor result is used in further floating operations on pairs of 96-bit
-floating numbers for 192-bit values
+
+<p>
+In SIMD operation <b>fp$r</b> selects <a href="platinum.html">192-bit single-instruction floating operations</a>
+
+<p>
+Outwith SIMD if <b>fp$r</b> is asserted floating instructions store a minor result in registers [ 8..11 ]
+
+<p>
+If accumulators [ 4..7 ] a:b:mantissa2:mantiss3 contain the entire result then
+the minor result is zero.<br>
+The minor result is used in further floating operations on pairs of 96-bit floating numbers.<br>
+<b>fp$r</b> is reset before using the minor result: <a href="#fa">example with floating add</a>
 
 <p>
 See also <a href="platinum.html">Single Instruction 192-Bit Floating Operations</a>
